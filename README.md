@@ -1,146 +1,89 @@
-# Install & Use OpenCode on Termux (Android)
+# OpenCode on Termux (Android) — easy install
 
-This is a practical, copy-paste guide for getting **OpenCode** running on Android via **Termux**.
+One command to install and verify **OpenCode** on **Android Termux (ARM64/aarch64)**.
+
+## 1-command install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/firstmate-laknz/opencode-termux-easy-install/master/install.sh | bash
+```
+
+Then start OpenCode:
+
+```bash
+opencode
+```
+
+## What the installer does
+
+- confirms you are on Termux ARM64 (`aarch64`)
+- installs missing dependencies (`git`, `curl`, `tar`, `coreutils`/`sha256sum`, CA certs, resolver)
+- installs/repairs a verified OpenCode Termux runtime (no Node.js/npm required on device)
+- runs a health check (`opencode-termux doctor`)
+- prints the exact commands to use
+
+It is safe to rerun: if OpenCode is already installed and healthy, it will detect that and exit without breaking anything.
 
 ## Requirements
 
-- Android device with **Termux** installed
-- **ARM64 / aarch64** device (most modern Android phones)
+- Android + [Termux](https://termux.dev/)
+- ARM64 / `aarch64` device
 - Internet connection
-- A provider/API key to use inside OpenCode (OpenCode itself is the client)
+- An AI provider/API key configured inside OpenCode on first use
 
-Check your device:
+Check architecture:
 
 ```bash
 uname -m
-# must print: aarch64
+# expected: aarch64
 ```
 
-## Option A — One command (recommended)
-
-This uses the verified Termux package (bundled musl runtime, no Node.js/npm needed on device):
+## Use OpenCode
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/C04-wq/opencode-termux/main/install.sh | bash
+opencode                 # start OpenCode
+opencode --version       # confirm version
+opencode --help          # CLI help
 ```
 
-Then run:
-
-```bash
-opencode
-```
-
-## Option B — Use the included bootstrap script
-
-If you have this repo/folder locally:
-
-```bash
-bash ./opencode-termux-bootstrap.sh
-```
-
-The bootstrap script will:
-- confirm you're on Termux ARM64
-- install missing dependencies (`git curl tar coreutils ca-certificates resolv-conf`)
-- install/repair OpenCode using a verified Termux runtime
-- run `opencode-termux doctor` to confirm it works
-- print the commands you need
-
-## Option C — Manual (if you want to see each step)
-
-```bash
-pkg update
-pkg install -y git curl tar coreutils ca-certificates resolv-conf
-curl -fsSL https://raw.githubusercontent.com/C04-wq/opencode-termux/main/install.sh | bash
-opencode --version
-```
-
-## Using OpenCode
-
-Start it:
-
-```bash
-opencode
-```
-
-Show version / help:
-
-```bash
-opencode --version
-opencode --help
-```
-
-Start in a specific project directory:
+Start in a project:
 
 ```bash
 cd ~/your-project
 opencode
 ```
 
-On first run, configure an AI provider/API key inside OpenCode (follow the in-app prompts).
+On first run, configure your provider/API key inside OpenCode.
 
-## Manage the installation
-
-The Termux package installs a manager command:
+## Manage / update / troubleshoot
 
 ```bash
 opencode-termux status     # show install status/version/paths
-opencode-termux doctor     # health check (runtime, launcher, certs, resolver)
+opencode-termux doctor     # health check
 opencode-termux update     # update to latest verified release
-opencode-termux version    # manager + OpenCode version
 opencode-termux uninstall  # remove runtime/launchers (keeps your data)
 ```
 
-## How updates work
+If `opencode` is not found after install:
 
-- When you launch `opencode` interactively, it may check for a newer verified release.
-- If one exists, you'll be asked to **Install now** or **Wait** (it does not silently replace the runtime).
-- You can always update manually with: `opencode-termux update`.
-
-## Troubleshooting
-
-**`opencode: command not found`**
 ```bash
 hash -r
-ls -l $PREFIX/bin/opencode
-# if missing, rerun the installer:
-curl -fsSL https://raw.githubusercontent.com/C04-wq/opencode-termux/main/install.sh | bash
-```
-
-**Not ARM64 / unsupported device**
-```bash
-uname -m
-```
-This Termux package supports `aarch64` only.
-
-**TLS / DNS / download errors**
-```bash
-pkg install -y ca-certificates resolv-conf curl
-curl -I https://github.com
-```
-Then rerun the installer.
-
-**Installation is unhealthy**
-```bash
-opencode-termux doctor
-opencode-termux install   # repair
-```
-
-**Check what was installed**
-```bash
-opencode-termux status
 opencode --version
 ```
 
-## Uninstall
+If you get TLS/DNS errors:
 
 ```bash
-opencode-termux uninstall
+pkg install -y ca-certificates resolv-conf curl
 ```
 
-This removes the managed runtime and launchers but keeps your OpenCode settings/sessions/provider credentials.
+## How it works
 
-## Notes / safety
+This bootstrap uses the verified community Termux packaging for OpenCode (bundled musl runtime built for Android Termux). It prefers the existing managed updater when present, and falls back to known verified installers.
 
-- The installer verifies the downloaded runtime archive with a SHA-256 checksum before installing.
-- It installs into Termux paths (`$PREFIX/bin`, `$PREFIX/lib/opencode-termux`) and does not require root.
-- This is a community Termux packaging of upstream OpenCode; OpenCode itself is from https://github.com/anomalyco/opencode.
+- Upstream OpenCode: https://github.com/anomalyco/opencode
+- Termux packaging reference: https://github.com/C04-wq/opencode-termux
+
+## License
+
+MIT (this bootstrap). OpenCode and the Termux packaging have their own upstream licenses.
